@@ -5,16 +5,19 @@ import torch.optim as optim
 import torch.nn.init as init
 
 class simple_feed_forward(nn.Module):
-    def __init__(self):
+    def __init__(self, hiddenUnits = 3):
         super().__init__()
-        self.activation = nn.Tanh 
-        self.W_1 = nn.Parameter(init.kaiming_normal_(torch.Tensor(3, 1)))
-        self.b_1 = nn.Parameter(init.constant_(torch.Tensor(3), 0))
+        self.hidden_layer = nn.Linear(1, hiddenUnits)
+        self.activation = nn.Tanh() 
+        self.out = nn.Linear(hiddenUnits, 1)
+        #self.W_1 = nn.Parameter(init.kaiming_normal_(torch.Tensor(3, 1)))
+        #self.b_1 = nn.Parameter(init.constant_(torch.Tensor(3), 0))
         
         
     def forward(self, x):
-        x = F.linear(x, self.W_1, self.b_1)
+        x = self.hidden_layer(x)#, self.W_1, self.b_1)
         x = self.activation(x)
+        x = self.out(x)
         
         return x
     
