@@ -1,0 +1,30 @@
+from src import model, train, generator
+import numpy as np
+import torch
+
+
+net = model.simple_feed_forward()
+
+inputs, targets = generator.generate_dataset().return_data()
+
+train_loss, val_loss = train.Trainer(net, "cpu",inputs,targets).training(100000)
+print("final train loss:", train_loss[-1], " final val loss:", val_loss[-1])
+
+
+
+### TESTTING
+t_test = np.linspace(0, 1, 1000)                
+
+net.eval()
+with torch.no_grad():
+    preds = [net(torch.tensor([t])).item() for t in t_test]
+
+gen = generator.generate_dataset()
+true = gen.closed_form(t_test)
+
+import matplotlib.pyplot as plt
+plt.plot(t_test, true, label="Closed Form Solution")
+plt.plot(t_test, preds, "--", label="NN Guess")
+plt.scatter(inputs, targets, c="k", label="data points")
+plt.legend()
+plt.show()
