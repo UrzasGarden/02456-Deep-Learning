@@ -5,11 +5,11 @@ class generate_dataset():
     def __init__(self):
         self.m = 1
         self.mu = 5
-        self.k = 100
+        self.k = 500
         self.delta = self.mu/(2*self.m)
         self.omega_0 = np.sqrt(self.k)
         self.omega = np.sqrt(self.omega_0**2-self.delta**2)
-        self.phi = 1/(np.tan(-self.delta/self.omega))
+        self.phi = np.arctan(-self.delta/self.omega)
         self.A = 1/(2*np.cos(self.phi))
 
     def closed_form(self,x):

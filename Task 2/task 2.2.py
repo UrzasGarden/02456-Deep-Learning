@@ -20,7 +20,7 @@ t_test = np.linspace(0, 1, 1000)
 
 net.eval()
 with torch.no_grad():
-    preds = [net(torch.tensor([t])).item() for t in t_test]
+    preds = [net(torch.tensor([t], device = "cpu", dtype=torch.float32)).item() for t in t_test]
 
 gen = generator.generate_dataset()
 true = gen.closed_form(t_test)

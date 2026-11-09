@@ -1,8 +1,4 @@
-import torch
 import torch.nn as nn
-import torch.nn.functional as F
-import torch.optim as optim
-import torch.nn.init as init
 
 class simple_feed_forward(nn.Module):
     def __init__(self, hiddenUnits = 3):
