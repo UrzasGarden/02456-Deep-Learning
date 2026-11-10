@@ -16,6 +16,6 @@ class generate_dataset():
         return np.exp(-self.delta*x)*2*self.A*np.cos(self.phi+self.omega*x)
 
 
-    def return_data(self):
-        t = torch.linspace(0,0.5,10).unsqueeze(1)
+    def return_data(self,mn=0, mx=0.5, amount=10):
+        t = torch.linspace(mn,mx,amount).unsqueeze(1)
         return t, self.closed_form(t)

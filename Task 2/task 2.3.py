@@ -30,6 +30,7 @@ with torch.no_grad():
 gen = generator.generate_dataset()
 true = gen.closed_form(t_test)
 
+plt.ylim(-1.1,1.1)
 plt.plot(t_test, true, label="Closed Form Solution")
 plt.plot(t_test, preds, "--", label="NN Guess")
 plt.scatter(inputs, targets, c="k", label="data points")

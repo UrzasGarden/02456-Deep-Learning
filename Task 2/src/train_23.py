@@ -4,7 +4,7 @@ from tqdm import tqdm
 
 
 class Trainer:
-    def __init__(self, model, device, inp, tar, lambda_phys = 1, lambda_ic = 1):
+    def __init__(self, model, device, inp, tar, inp_val=None, tar_val=None, lambda_phys = 1, lambda_ic = 1):
         self.model = model.to(device)
         self.device = device
         self.m, self.mu, self.k = 1, 5, 500
@@ -12,7 +12,11 @@ class Trainer:
         self.lambda_phys, self.lambda_ic = lambda_phys, lambda_ic
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-2)
         self.combine = list(zip(inp,tar))
-        self.val_loader, self.train_loader = self.combine[0:5], self.combine[5:10]
+        if inp_val==None and tar_val==None:
+            self.train_loader, self.val_loader = self.combine[0:5], self.combine[5:10]
+        else:   
+            self.val_loader = list(zip(inp_val, tar_val))
+            self.train_loader = self.combine
         self.training_loss, self.validation_loss = [], []
         self.loss_fn = nn.MSELoss()
         x, y = zip(*self.train_loader)

@@ -4,13 +4,17 @@ from tqdm import tqdm
 
 
 class Trainer:
-    def __init__(self, model, device, inp, tar, loss_fn=None):
+    def __init__(self, model, device, inp, tar, inp_val=None, tar_val=None, loss_fn=None):
         self.model = model.to(device)
         self.device = device
         self.loss_fn = loss_fn or nn.MSELoss()
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-3)
         self.combine = list(zip(inp,tar))
-        self.val_loader, self.train_loader = self.combine[0:5], self.combine[5:10]
+        if inp_val==None and tar_val==None:
+            self.train_loader, self.val_loader = self.combine[0:5], self.combine[5:10]
+        else:   
+            self.val_loader = list(zip(inp_val, tar_val))
+            self.train_loader = self.combine
         self.training_loss, self.validation_loss = [], []
 
     def to_tensor(self, value):
