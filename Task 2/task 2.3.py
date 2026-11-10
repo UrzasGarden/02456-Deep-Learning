@@ -5,16 +5,17 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 #parameters
-hidUnits = 6
+hidUnits = 32
 lmb_phs = 1e-5
 
 net = model.simple_feed_forward(hiddenUnits=hidUnits)
 inputs, targets = generator.generate_dataset().return_data()
+inputs_val, targets_val = generator.generate_dataset().return_data(mx=1)
 num_epochs = 40000
 
 ### Define loss function
 
-trainer = train_23.Trainer(net, "cpu", inputs, targets, lambda_phys=lmb_phs)
+trainer = train_23.Trainer(net, "cpu", inputs, targets,inputs_val,targets_val, lambda_phys=lmb_phs)
 train_loss, val_loss = trainer.training(num_epochs, autograd=True)
 print("final train loss:", train_loss[-1], " final val loss:", val_loss[-1])
 

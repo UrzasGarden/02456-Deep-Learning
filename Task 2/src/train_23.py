@@ -16,12 +16,11 @@ class Trainer:
             self.train_loader, self.val_loader = self.combine[0:5], self.combine[5:10]
         else:   
             self.val_loader = list(zip(inp_val, tar_val))
-            self.train_loader = self.combine
+            self.train_loader = [(inp,tar)]
         self.training_loss, self.validation_loss = [], []
         self.loss_fn = nn.MSELoss()
-        x, y = zip(*self.train_loader)
-        self.x_data = torch.tensor(x, device=device, dtype=torch.float32).reshape(-1, 1)
-        self.y_data = torch.tensor(y, device=device, dtype=torch.float32).reshape(-1, 1)
+        self.x_data = inp.reshape(-1, 1)
+        self.y_data = tar.reshape(-1, 1)
         self.x_phys = torch.linspace(0, 1, 100, device=device).reshape(-1, 1)   # collocation points
         self.x_ic   = torch.zeros(1, 1, device=device)
 
@@ -67,13 +66,22 @@ class Trainer:
         #for task 2.3
         return
     
-    def train_autograd(self):
-        self.model.train()
-        loss = self.losses()
-        self.optimizer.zero_grad()
-        loss.backward() 
-        self.optimizer.step()
-        return loss.item()
+    def train(self):
+            self.model.train()
+            epoch_training_loss = 0.0
+            for x, y in self.train_loader:
+                if len(self.train_loader)==len(self.combine[0:5]):
+                    x, y = self.to_tensor(x), self.to_tensor(y)
+
+                outputs = self.model(x)
+                loss = self.loss_fn(outputs, y)
+
+                self.optimizer.zero_grad()
+                loss.backward()
+                self.optimizer.step()
+                # Update loss
+                epoch_training_loss += loss.item()
+            return epoch_training_loss / len(self.train_loader)
 
     def validation(self):
             self.model.eval()

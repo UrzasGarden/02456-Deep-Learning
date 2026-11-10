@@ -8,13 +8,13 @@ class Trainer:
         self.model = model.to(device)
         self.device = device
         self.loss_fn = loss_fn or nn.MSELoss()
-        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-3)
+        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-2)
         self.combine = list(zip(inp,tar))
         if inp_val==None and tar_val==None:
             self.train_loader, self.val_loader = self.combine[0:5], self.combine[5:10]
         else:   
-            self.val_loader = list(zip(inp_val, tar_val))
-            self.train_loader = self.combine
+            self.val_loader = [(inp_val, tar_val)]
+            self.train_loader = [(inp,tar)]
         self.training_loss, self.validation_loss = [], []
 
     def to_tensor(self, value):
@@ -24,7 +24,8 @@ class Trainer:
         self.model.train()
         epoch_training_loss = 0.0
         for x, y in self.train_loader:
-            x, y = self.to_tensor(x), self.to_tensor(y)
+            if len(self.train_loader)==len(self.combine[0:5]):
+                x, y = self.to_tensor(x), self.to_tensor(y)
 
             outputs = self.model(x)
             loss = self.loss_fn(outputs, y)
@@ -41,7 +42,8 @@ class Trainer:
             epoch_validation_loss = 0.0
             with torch.no_grad():
                 for x, y in self.val_loader:
-                    x, y = self.to_tensor(x), self.to_tensor(y)
+                    if len(self.train_loader)==len(self.combine[0:5]):
+                        x, y = self.to_tensor(x), self.to_tensor(y)
                     epoch_validation_loss += self.loss_fn(self.model(x), y).item()
             return epoch_validation_loss / len(self.val_loader)
 
