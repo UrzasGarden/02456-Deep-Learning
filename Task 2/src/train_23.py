@@ -73,8 +73,7 @@ class Trainer:
                 if len(self.train_loader)==len(self.combine[0:5]):
                     x, y = self.to_tensor(x), self.to_tensor(y)
 
-                outputs = self.model(x)
-                loss = self.loss_fn(outputs, y)
+                loss = self.losses()
 
                 self.optimizer.zero_grad()
                 loss.backward()
@@ -95,7 +94,7 @@ class Trainer:
     def training(self, num_epoch, autograd=None):
         for epoch in tqdm(range(num_epoch)):
             if autograd != None:
-                self.training_loss.append(self.train_autograd())
+                self.training_loss.append(self.train())
             else:
                  raise("not implemented")
             self.validation_loss.append(self.validation())
