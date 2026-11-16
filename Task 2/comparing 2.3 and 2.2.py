@@ -22,7 +22,7 @@ num_epochs = 10000
 trainer = train_23.Trainer(net_23, "cpu", inputs, targets,inputs_val,targets_val, lambda_phys=lmb_phs, lambda_ic=lmb_ic)
 train_loss_22, val_loss_22 = train.Trainer(net_22, "cpu",inputs,targets,inputs_val,targets_val).training(num_epochs)
 
-train_loss_23, val_loss_23 = trainer.training(num_epochs, autograd=True)
+train_loss_23, val_loss_23 = trainer.training(num_epochs, autograd=False)
 print("(task 2.3) final val loss:", val_loss_23[-1])
 print("(task 2.2) final val loss:", val_loss_22[-1])
 
