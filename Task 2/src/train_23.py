@@ -11,6 +11,7 @@ class Trainer:
         self.x0, self.dx0 = 1, 0
         self.lambda_phys, self.lambda_ic = lambda_phys, lambda_ic
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-2)
+        #self.optimizer = torch.optim.LBFGS(self.model.parameters(), lr=1e-2)
         self.combine = list(zip(inp,tar))
         if inp_val==None and tar_val==None:
             self.train_loader, self.val_loader = self.combine[0:5], self.combine[5:10]
@@ -62,10 +63,32 @@ class Trainer:
 
         return L_data + self.lambda_phys*L_phys + self.lambda_ic*L_ic
 
-    def gradients(self):
-        #for task 2.3
+    def gradients(self, x):
+        w1 = self.model.hidden_layer.weight
+        b1 = self.model.hidden_layer.bias
+        w2 = self.model.out.weight
+        b2 = self.model.out.bias
+
+        inside_tanh = x @ w1.T + b1
+        tanh = torch.tanh(inside_tanh)
+        term = 1-tanh**2
+
+        loss_ic_w1 = 2*(tanh @ w2.T + b2 - self.x0)*tanh + 2*((term * w1.T) @ w2.T)*w1.T*term
+        loss_ic_w1 = loss_ic_w1.mean()
+        loss_ic_w2 = (tanh)+term@w1.T
+        loss_ic_w2 = loss_ic_w2.mean()
+
+
+
         return
-    
+
+    def closure(self):
+        self.optimizer.zero_grad()
+        loss = self.losses()
+        loss.backward()
+        return loss
+
+        
     def train(self):
             self.model.train()
             epoch_training_loss = 0.0
@@ -73,11 +96,13 @@ class Trainer:
                 if len(self.train_loader)==len(self.combine[0:5]):
                     x, y = self.to_tensor(x), self.to_tensor(y)
 
-                loss = self.losses()
+                # loss = self.losses()
 
-                self.optimizer.zero_grad()
-                loss.backward()
-                self.optimizer.step()
+                # self.optimizer.zero_grad()
+                # loss.backward()
+                # self.optimizer.step()
+                loss = self.optimizer.step(closure=self.closure)
+
                 # Update loss
                 epoch_training_loss += loss.item()
             return epoch_training_loss / len(self.train_loader)
