@@ -75,7 +75,7 @@ class Trainer:
         term = 1 - tanh**2
         dterm = -2 * tanh * term
         
-        e = tanh @ w2.T + b2 - self.x0
+        e = tanh @ w2.T + b2 - self.y_data
         
         de_dw1 = w2 * term * self.x_data
         de_db1 = w2 * term
@@ -108,12 +108,12 @@ class Trainer:
         
         de1_dw1 = -2*(2*w1.T*tanh*term + w1.T**2 * dg * self.x_phys)
         de2_dw1 = self.mu /self.m * (term + w1.T * dterm * self.x_phys)
-        de3_dw1 =self.k / self.m * (term * w1.T)
+        de3_dw1 =self.k / self.m * (term * self.x_phys)
         de_dw1 = w2*(de1_dw1+de2_dw1+de3_dw1)
         
-        de1_db1 = -2*(w1**2 * dg)
+        de1_db1 = -2*(w1.T**2 * dg)
         de2_db1 = self.mu /self.m * w1.T * dterm
-        de3_db1 = self.k / self.m * dterm
+        de3_db1 = self.k / self.m * term
         de_db1 = w2*(de1_db1+de2_db1+de3_db1)
         
         de1_dw2 = -2*(term * tanh * w1.T**2)

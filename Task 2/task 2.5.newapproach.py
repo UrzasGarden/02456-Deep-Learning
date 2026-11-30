@@ -56,15 +56,34 @@ out_dir.mkdir(exist_ok=True)
 fig, axes = plt.subplots(1, 1, figsize=(10, 7), sharex=True, sharey=True)
 axes.plot(t_test, true, label="Closed form")
 for label,r in results.items():
-    axes.plot(t_test, r["preds"], "--", label=f"network at lambda_phys = {label:.1e}")
+    axes.plot(t_test, r["preds"], "--", label=f"Network at lambda_phys = {label:.1e}")
 axes.scatter(inputs, targets, c="k", s=15, label="Data")
 axes.axvline(0.5, color="grey", lw=0.8, ls=":")
 axes.set_ylim(-1.1, 1.1)
-axes.set_xlabel("t")
-fig.suptitle(f"Task 2.5: predictions after {num_epochs} epochs (analytical gradients)")
-fig.legend()
+axes.set_xlabel("t", fontsize=16)
+axes.tick_params(axis="both", labelsize=14)
+fig.suptitle(f"Task 2.5: Predictions after {num_epochs} epochs (analytical gradients)")
+fig.legend(loc="outside right upper")
 fig.tight_layout()
 fig.savefig(out_dir / "Task_2_5_predictions.png", dpi=200)
+plt.show()
+
+# I'm only plotting the weak and strong regularization, it's too many functions otherwise
+
+fig, axes = plt.subplots(1, 1, figsize=(10, 7), sharex=True, sharey=True)
+axes.plot(t_test, true, label="Closed form")
+for lmb, name in [(1e-5, "weak"), (1e-2, "strong")]:
+    lmb = min(results, key=lambda l: abs(l-lmb))
+    axes.plot(t_test, results[lmb]["preds"], "--", label=f"{name}: lambda_phys = {lmb:.1e}")
+axes.scatter(inputs, targets, c="k", s=15, label="Data")
+axes.axvline(0.5, color="grey", lw=0.8, ls=":")
+axes.set_ylim(-1.1, 1.1)
+axes.set_xlabel("t", fontsize=16)
+axes.tick_params(axis="both", labelsize=14)
+fig.suptitle(f"Task 2.5: Predictions after {num_epochs} epochs (analytical gradients)")
+fig.legend(loc="outside right upper")
+fig.tight_layout()
+fig.savefig(out_dir / "Task_2_5_predictions_weak_strong.png", dpi=200)
 plt.show()
 
 # losses
