@@ -1,1 +1,204 @@
-...
+
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+
+
+
+#Premises
+L = 1
+T = 1
+alpha = 0.1
+pi = torch.pi
+
+
+
+#I-D heat equations
+def ode_equation(x, t):
+    u = torch.sin(pi * x / L) * torch.exp( -alpha * (pi / L)**2 * t)
+    return u
+
+
+#3.1 
+t_plot = torch.linspace(0, T, 100)
+x_start = torch.tensor([0.1, 0.2, 0.3, 0.5, 0.6], dtype = float)
+
+for start in x_start:
+    u_plot = torch.sin(pi * start / L) * torch.exp(
+        -alpha * (pi / L)**2 * t_plot
+    )
+
+    plt.plot(t_plot.numpy(), u_plot.numpy(), label=f"x = {start}")
+
+plt.xlabel("Time (t)")
+plt.ylabel("Temperature u(x,t)")
+plt.title("Temperature trajectories for the 1D Heat Equation")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+
+
+#3.2- 3.3
+
+class NeuralNetwork(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.layer = nn.Linear(2, 20)
+        self.tanh = nn.Tanh()
+        self.layer2 = nn.Linear(20, 20)
+        self.layer3 = nn.Linear(20, 1)
+
+    def forward(self, inputs):
+        x = self.layer(inputs)
+        x = self.tanh(x)
+
+        x = self.layer2(x)
+        x = self.tanh(x)
+
+        y = self.layer3(x)
+        return y
+
+
+model = NeuralNetwork()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+
+loss_history = []
+pde_history = []
+bc_history = []
+ic_history = []
+l2_errors = []
+
+
+
+for epoch in range(5000):
+
+    optimizer.zero_grad()
+
+    # LPDE
+    x = torch.rand(1000, 1) * L
+    t = torch.rand(1000, 1) * T
+
+    X = torch.cat([x, t], dim=1).requires_grad_(True)
+    u = model(X)
+
+    grad_u = torch.autograd.grad(u, X, grad_outputs=torch.ones_like(u), create_graph=True)[0]
+
+    du_dx = grad_u[:, 0:1]
+    du_dt = grad_u[:, 1:2]
+
+    grad_ux = torch.autograd.grad(du_dx, X, grad_outputs=torch.ones_like(du_dx), create_graph=True)[0]
+    du_dxx = grad_ux[:, 0:1]
+
+    residual = du_dt - alpha * du_dxx
+    loss_pde = torch.mean(residual**2)
+
+
+    #LBC
+
+    t_bc = torch.linspace(0, T, 100).reshape(-1, 1)
+
+    left = torch.cat([torch.zeros_like(t_bc), t_bc], dim=1)
+    right = torch.cat([torch.ones_like(t_bc) * L, t_bc], dim=1)
+
+    u_left = model(left)
+    u_right = model(right)
+
+    loss_bc = torch.mean(u_left**2 + u_right**2)
+
+
+    #LIC
+
+    x_ic = torch.linspace(0, L, 100).reshape(-1, 1)
+    X_ic = torch.cat([x_ic, torch.zeros_like(x_ic)], dim=1)
+
+    predicted = model(X_ic)
+    initial_condition = torch.sin(pi * x_ic / L)
+
+    loss_ic = torch.mean((predicted - initial_condition)**2)
+
+    # L
+
+    loss_total = loss_pde + loss_bc + loss_ic
+
+    loss_total.backward()
+    optimizer.step()
+
+
+    loss_history.append(loss_total.item())
+    pde_history.append(loss_pde.item())
+    bc_history.append(loss_bc.item())
+    ic_history.append(loss_ic.item())
+
+    if epoch % 500 == 0:
+        print(f"Epoch {epoch}: Loss = {loss_total.item():.6f}")
+
+
+
+# Plot losses
+
+
+plt.plot(loss_history, label="Total loss")
+plt.plot(pde_history, label="PDE loss")
+plt.plot(bc_history, label="BC loss")
+plt.plot(ic_history, label="IC loss")
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.title("PINN Training Loss")
+plt.yscale("log")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+#Test
+x_test = torch.linspace(0, L, 100)
+t_test = torch.linspace(0, T, 100)
+X_test = torch.cartesian_prod(x_test, t_test)
+
+with torch.no_grad():
+    u_pinn = model(X_test).reshape(-1)
+
+
+x = X_test[:, 0]
+t = X_test[:, 1]
+
+u_exact = ode_equation(x, t)
+
+L2_error = torch.norm(u_pinn - u_exact) / torch.norm(u_exact)
+
+for position in x_start:
+
+    x_plot = torch.ones_like(t_plot) * position
+    X_plot = torch.stack([x_plot, t_plot], dim=1)
+
+    with torch.no_grad():
+        u_pinn = model(X_plot).reshape(-1)
+
+    u_exact = ode_equation(x_plot, t_plot)
+
+    plt.plot(t_plot, u_exact, label=f"Exact x={position}")
+    plt.plot(t_plot, u_pinn, "--", label=f"PINN x={position}")
+
+    # L2 error
+    L2_error = torch.norm(u_pinn - u_exact) / torch.norm(u_exact)
+    l2_errors.append(L2_error.item())
+
+
+
+
+plt.grid()
+plt.show()
+
+
+plt.figure()
+plt.plot(x_start.numpy(), l2_errors, marker="o")
+plt.xlabel("Position (x)")
+plt.ylabel("Relative L2 error")
+plt.title("PINN Relative L2 Error")
+plt.grid()
+plt.show()
+
