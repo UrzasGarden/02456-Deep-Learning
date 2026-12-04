@@ -132,10 +132,6 @@ for epoch in range(5000):
     bc_history.append(loss_bc.item())
     ic_history.append(loss_ic.item())
 
-    if epoch % 500 == 0:
-        print(f"Epoch {epoch}: Loss = {loss_total.item():.6f}")
-
-
 
 # Plot losses
 
